@@ -7,3 +7,4 @@ __pycache__/
 synapse/.env
 venv/
 node_modules/
+deck/.checks/

@@ -1,0 +1,6 @@
+fastapi
+uvicorn[standard]
+neo4j>=6.0
+mcp>=2.0
+python-dotenv
+daytona

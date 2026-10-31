@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Synapse — Your notes remember</title>
+<style>
+:root{--paper:#fbf8f1;--ink:#202720;--muted:#60675e;--accent:#256348;--tint:#edf2e8;--rule:#d9ddd2}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden}body{background:#dfddd5;color:var(--ink);font-family:-apple-system,"SF Pro Display",Inter,system-ui,sans-serif}#deck{position:absolute;width:1600px;height:900px;left:50%;top:50%;transform:translate(-50%,-50%) scale(var(--scale,1));background:var(--paper);overflow:hidden} .slide{position:absolute;inset:0;padding:70px 80px 72px;display:none}.slide.active{display:block}.slide:focus{outline:none}h1,h2,h3,p{margin:0}h1{font-size:142px;line-height:1.05;letter-spacing:-8px;font-weight:650}h2{font-size:59px;line-height:1.14;letter-spacing:-2.3px;font-weight:620;max-width:1400px}h3{font-size:34px;line-height:1.2;letter-spacing:-.8px;font-weight:620}p{font-size:30px;line-height:1.4}.muted{color:var(--muted)}.accent,.wiki{color:var(--accent)}.wiki,code,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}.wiki{font-size:.93em} .eyebrow{font-size:22px;color:var(--accent);font-weight:650;letter-spacing:2px;text-transform:uppercase;margin-bottom:30px}.caption{position:absolute;bottom:79px;left:80px;right:80px;font-size:26px;color:var(--muted)}#counter{position:absolute;bottom:25px;right:38px;font-size:19px;color:var(--muted);font-variant-numeric:tabular-nums;z-index:5}#controls{position:absolute;left:80px;bottom:25px;display:flex;gap:18px;align-items:center;color:var(--muted);font-size:17px;z-index:5}button{font:inherit;background:transparent;border:0;color:inherit;padding:4px 8px;cursor:pointer;border-radius:6px}button:hover,button:focus-visible{background:var(--tint);color:var(--accent);outline:2px solid var(--accent)}button:disabled{opacity:.4;cursor:default}#progress{position:absolute;bottom:0;left:0;height:4px;background:var(--accent);transition:width .2s ease} .rule{height:1px;background:var(--rule)}.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:26px;margin-top:64px}.card{padding:38px 34px;background:#fffdf8;border:1px solid var(--rule);border-radius:22px;min-height:340px}.card h3{margin-bottom:28px}.card p{font-size:29px}.card .index{font-size:21px;color:var(--accent);margin-bottom:45px;font-family:ui-monospace,monospace}.title-tagline{font-size:57px;line-height:1.17;letter-spacing:-1.7px;margin-top:30px;max-width:1030px}.title-meta{position:absolute;bottom:116px;font-size:23px;line-height:1.6;color:var(--muted)}.title-mark{position:absolute;right:97px;top:220px;font-size:220px;font-weight:300;letter-spacing:-25px;color:var(--accent);font-family:ui-monospace,monospace}.title-copy{position:absolute;top:202px;left:80px}.comparison{margin-top:54px;border-collapse:separate;border-spacing:0;table-layout:fixed;width:100%;font-size:27px}.comparison th,.comparison td{padding:25px 21px;text-align:center;border-bottom:1px solid var(--rule);height:108px}.comparison thead th{font-size:28px;font-weight:600;height:90px}.comparison th:first-child{width:300px;text-align:left;padding-left:0;font-weight:500}.comparison .ours{background:var(--tint);color:var(--accent)}.comparison thead .ours{border-radius:18px 18px 0 0}.comparison tbody tr:last-child .ours{border-radius:0 0 18px 18px}.comparison .symbol{font-size:34px;font-weight:650}.comparison .yes{color:var(--accent)}.comparison .detail{display:block;font-size:20px;line-height:1.3;color:var(--muted);margin-top:6px}.formula{font-size:63px;line-height:1.25;letter-spacing:-2.5px;max-width:1370px;margin-top:35px}.solution-row{display:grid;grid-template-columns:repeat(3,1fr);gap:50px;margin-top:72px}.solution-item{border-top:2px solid var(--rule);padding-top:30px}.solution-item svg{width:56px;height:56px;stroke:var(--accent);fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;margin-bottom:30px}.solution-item p{font-size:31px;max-width:380px}.diagram-slide{padding-top:55px}.diagram-slide h2{font-size:49px;letter-spacing:-1.7px}.diagram{display:block;width:1440px;height:650px;margin-top:22px;overflow:visible}.diagram text{font-family:-apple-system,"SF Pro Display",Inter,system-ui,sans-serif;fill:var(--ink);font-size:24px}.diagram .sm{font-size:21px}.diagram .tiny{font-size:18px}.diagram .label{font-size:23px;fill:var(--muted)}.diagram .heading{font-size:29px;font-weight:650}.diagram .strong{font-weight:650}.diagram .green{fill:var(--accent)}.diagram .code{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:21px;fill:var(--accent)}.diagram .box{fill:#fffdf8;stroke:var(--rule);stroke-width:1.5}.diagram .node{fill:var(--tint);stroke:var(--accent);stroke-width:1.5}.diagram .line{stroke:var(--accent);stroke-width:2;fill:none}.diagram .divider{stroke:var(--rule);stroke-width:1}.diagram .lane{stroke:var(--rule);stroke-width:2}.diagram .number{fill:var(--accent)}.diagram .numtext{fill:var(--paper);font-size:19px;font-weight:650;text-anchor:middle;dominant-baseline:central}.demo-steps{margin-top:54px}.demo-step{display:grid;grid-template-columns:100px 1fr;align-items:start;gap:15px;padding:30px 0;border-top:1px solid var(--rule)}.demo-step .num{font-size:46px;line-height:1.15;color:var(--accent);font-variant-numeric:tabular-nums}.demo-step p{font-size:32px;max-width:1250px;line-height:1.4}.sponsors{margin-top:50px;display:grid;grid-template-columns:1.1fr 1fr .9fr;gap:34px}.sponsor{border-top:2px solid var(--accent);padding:30px 10px 0 0}.sponsor h3{font-size:35px;margin-bottom:26px}.sponsor p{font-size:29px;line-height:1.4}.roadmap{margin-top:35px;border-top:1px dashed var(--muted);padding-top:23px}.badge{display:inline-block;font-size:18px;font-weight:650;text-transform:uppercase;letter-spacing:1.2px;color:var(--accent);background:var(--tint);border:1px solid var(--accent);border-radius:100px;padding:7px 13px;margin-bottom:16px}.roadmap p{font-size:25px;color:var(--muted)}.next-list{display:flex;flex-wrap:wrap;gap:16px 22px;max-width:1400px;margin-top:35px}.next-list span{font-size:26px;border-bottom:1px solid var(--rule);padding:10px 0;margin-right:20px}.closing{font-size:83px;line-height:1.1;letter-spacing:-3.8px;max-width:1300px;margin-top:93px}.close-meta{font-size:24px;color:var(--muted);margin-top:32px}
+@media(prefers-reduced-motion:reduce){#progress{transition:none}}@media print{@page{size:16in 9in;margin:0}html,body{height:auto;overflow:visible;background:var(--paper)}#deck{position:static;transform:none;width:1600px;height:auto;overflow:visible}.slide,.slide.active{display:block;position:relative;width:1600px;height:900px;break-after:page}#controls,#counter,#progress{display:none}}
+</style>
+</head>
+<body>
+<main id="deck" aria-label="Synapse pitch deck">
+<section class="slide active" aria-label="1. Synapse" tabindex="-1">
+<div class="title-copy"><p class="eyebrow">Daytona HackSprint SG</p><h1>Synapse</h1><p class="title-tagline">Your notes remember,<br>so you don’t have to.</p></div>
+<div class="title-mark" aria-hidden="true">[[ ]]</div>
+<p class="title-meta">A personal notes app with a memory any AI can plug into.<br>Daytona HackSprint SG · 31 Oct 2026</p>
+</section>
+<section class="slide" aria-label="2. The pain" tabindex="-1">
+<h2>I met 30 people tonight.<br>Tomorrow I’ll remember <span class="accent">3.</span></h2>
+<div class="cards">
+<div class="card"><div class="index">01</div><h3>Names fade</h3><p>“Who was the person from Neo4j? No specs, talked about graph RAG...”</p></div>
+<div class="card"><div class="index">02</div><h3>Minutes scatter</h3><p>Apple Notes, WhatsApp, voice memos, email.</p></div>
+<div class="card"><div class="index">03</div><h3>AI starts from zero</h3><p>Every chat, I paste my context in again.</p></div>
+</div>
+</section>
+<section class="slide" aria-label="3. Why today’s tools fall short" tabindex="-1">
+<h2>Why today’s tools fall short</h2>
+<table class="comparison" aria-label="Notes tools comparison">
+<thead><tr><th scope="col"></th><th scope="col">Apple Notes</th><th scope="col">Obsidian</th><th scope="col">ChatGPT memory</th><th scope="col" class="ours">Synapse</th></tr></thead>
+<tbody>
+<tr><th scope="row">Easy to write</th><td><span class="symbol yes">✓</span></td><td><span class="symbol">~</span><span class="detail">setup</span></td><td><span class="symbol yes">✓</span></td><td class="ours"><span class="symbol">✓</span></td></tr>
+<tr><th scope="row">Notes link to<br>each other</th><td><span class="symbol">✗</span></td><td><span class="symbol yes">✓</span></td><td><span class="symbol">✗</span></td><td class="ours"><span class="symbol">✓</span></td></tr>
+<tr><th scope="row">Any AI can<br>read them</th><td><span class="symbol">✗</span></td><td><span class="symbol">✗</span><span class="detail">local files</span></td><td><span class="symbol">✗</span><span class="detail">one vendor only, opaque</span></td><td class="ours"><span class="symbol">✓</span></td></tr>
+<tr><th scope="row">In the cloud</th><td><span class="symbol yes">✓</span></td><td><span class="symbol">✗</span><span class="detail">paid sync</span></td><td><span class="symbol yes">✓</span></td><td class="ours"><span class="symbol">✓</span></td></tr>
+</tbody></table>
+</section>
+<section class="slide" aria-label="4. The solution" tabindex="-1">
+<p class="eyebrow">The solution</p>
+<h2 class="formula">Synapse = Apple Notes simplicity<br>+ Obsidian links<br>+ <span class="accent">memory for every AI.</span></h2>
+<div class="solution-row">
+<div class="solution-item"><svg viewBox="0 0 56 56" aria-hidden="true"><rect x="9" y="5" width="38" height="46" rx="7"/><path d="M18 18h20M18 27h20M18 36h12"/></svg><p>Write like a<br>normal note</p></div>
+<div class="solution-item"><svg viewBox="0 0 56 56" aria-hidden="true"><path d="M22 10H12v36h10M34 10h10v36H34M27 10h-5v36h5M29 10h5v36h-5"/></svg><p><span class="wiki">[[Link]]</span> people,<br>meetings, ideas</p></div>
+<div class="solution-item"><svg viewBox="0 0 56 56" aria-hidden="true"><path d="M19 6v15M37 6v15M12 21h32v7a16 16 0 0 1-32 0zM28 44v8"/></svg><p>Plug into any AI<br>over MCP</p></div>
+</div>
+</section>
+<section class="slide diagram-slide" aria-label="5. How a note is created" tabindex="-1">
+<h2>How a note is created</h2>
+<svg class="diagram" viewBox="0 0 1440 650" role="img" aria-labelledby="creation-title creation-desc">
+<title id="creation-title">Capture, parse, store as a graph, grow over time</title>
+<desc id="creation-desc">Type a note or tell your AI. Synapse turns wikilinks into links and tags into tags, creating missing stub notes. The meeting links to Wei Ling, Neo4j, Daytona HackSprint SG and graph-rag. A later coffee note links to Wei Ling too, so both meetings appear in her backlinks.</desc>
+<defs><marker id="arrow5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1L9 5L1 9" fill="none" stroke="#256348" stroke-width="1.5"/></marker></defs>
+<text x="0" y="35" class="heading">1. Capture</text><path class="line" d="M190 26H400" marker-end="url(#arrow5)"/>
+<text x="447" y="35" class="heading">2. Parse</text><path class="line" d="M590 26H675" marker-end="url(#arrow5)"/>
+<text x="720" y="35" class="heading">3. Store as a graph</text><path class="line" d="M989 26H1055" marker-end="url(#arrow5)"/>
+<text x="1090" y="35" class="heading">4. Grows over time</text>
+<path class="divider" d="M425 65V607M698 65V607M1070 65V607"/>
+<!-- Capture: two routes into the same note graph. -->
+<rect class="box" x="0" y="70" width="405" height="245" rx="17"/>
+<text x="22" y="108" class="strong">Type in the Synapse app</text>
+<text x="22" y="151" class="sm"><tspan>Met </tspan><tspan class="code">[[Wei Ling]]</tspan><tspan> from</tspan><tspan x="22" dy="31" class="code">[[Neo4j]]</tspan><tspan> at</tspan><tspan x="22" dy="31" class="code">[[Daytona HackSprint SG]].</tspan><tspan x="22" dy="31">Into </tspan><tspan class="green">#graph-rag.</tspan><tspan x="22" dy="31">Doesn't wear specs.</tspan><tspan x="22" dy="31">TODO: send demo.</tspan></text>
+<text x="202" y="347" text-anchor="middle" class="label">or</text>
+<rect class="box" x="0" y="367" width="405" height="240" rx="17"/>
+<text x="22" y="405" class="strong">Just tell your AI</text>
+<text x="22" y="445"><tspan>“I met Wei Ling from Neo4j</tspan><tspan x="22" dy="32">tonight, she’s into graph</tspan><tspan x="22" dy="32">RAG...”</tspan></text>
+<path class="line" d="M22 526H382"/>
+<text x="22" y="557" class="sm">AI calls <tspan class="code">create_note</tspan></text>
+<text x="22" y="587" class="sm">and writes the <tspan class="code">[[links]]</tspan> for you.</text>
+<!-- Parse: explicit transformations and stub creation. -->
+<text x="447" y="105" class="label">Synapse reads the note</text>
+<rect class="node" x="447" y="135" width="228" height="55" rx="12"/><text x="561" y="170" class="code" text-anchor="middle">[[wikilinks]]</text>
+<path class="line" d="M561 190V231" marker-end="url(#arrow5)"/><text x="578" y="218" class="tiny green">become</text>
+<rect class="box" x="447" y="240" width="228" height="55" rx="12"/><text x="561" y="275" text-anchor="middle">Links</text>
+<rect class="node" x="447" y="325" width="228" height="55" rx="12"/><text x="561" y="360" class="code" text-anchor="middle">#tags</text>
+<path class="line" d="M561 380V421" marker-end="url(#arrow5)"/><text x="578" y="408" class="tiny green">become</text>
+<rect class="box" x="447" y="430" width="228" height="55" rx="12"/><text x="561" y="465" text-anchor="middle">Tags</text>
+<text x="447" y="522" class="sm">Linked note missing?</text><path class="line" d="M561 532V550" marker-end="url(#arrow5)"/>
+<rect class="node" x="447" y="558" width="228" height="49" rx="12"/><text x="561" y="589" class="sm" text-anchor="middle">Stub: Wei Ling</text>
+<!-- Store: one note with typed graph edges. -->
+<path class="line" d="M738 156V475M738 224H780M738 304H780M738 391H780M738 475H780" marker-end="url(#arrow5)"/>
+<path class="line" d="M738 224H780M738 304H780M738 391H780" marker-end="url(#arrow5)"/>
+<rect class="node" x="720" y="70" width="330" height="86" rx="16"/><text x="885" y="105" text-anchor="middle" class="strong"><tspan>Met Wei Ling</tspan><tspan x="885" dy="30">at HackSprint</tspan></text>
+<text x="759" y="185" class="code tiny">LINKS_TO</text>
+<rect class="box" x="788" y="196" width="262" height="56" rx="13"/><text x="919" y="231" text-anchor="middle">Wei Ling</text>
+<rect class="box" x="788" y="276" width="262" height="56" rx="13"/><text x="919" y="311" text-anchor="middle">Neo4j</text>
+<rect class="box" x="788" y="356" width="262" height="70" rx="13"/><text x="919" y="385" text-anchor="middle" class="sm"><tspan>Daytona</tspan><tspan x="919" dy="26">HackSprint SG</tspan></text>
+<text x="759" y="451" class="code tiny">TAGGED</text>
+<rect class="node" x="788" y="459" width="262" height="51" rx="25"/><text x="919" y="492" text-anchor="middle" class="code">#graph-rag</text>
+<!-- Grow: the same graph gains a second incoming link to Wei Ling. -->
+<path class="line" d="M1108 156V475M1108 224H1150M1108 304H1150M1108 391H1150M1108 475H1150" marker-end="url(#arrow5)"/>
+<path class="line" d="M1108 224H1150M1108 304H1150M1108 391H1150" marker-end="url(#arrow5)"/>
+<rect class="node" x="1090" y="70" width="350" height="86" rx="16"/><text x="1265" y="105" text-anchor="middle" class="strong"><tspan>Met Wei Ling</tspan><tspan x="1265" dy="30">at HackSprint</tspan></text>
+<text x="1128" y="185" class="code tiny">LINKS_TO</text>
+<rect class="node" x="1158" y="196" width="250" height="56" rx="13"/><text x="1283" y="231" text-anchor="middle" class="strong">Wei Ling</text>
+<rect class="box" x="1158" y="276" width="250" height="56" rx="13"/><text x="1283" y="311" text-anchor="middle">Neo4j</text>
+<rect class="box" x="1158" y="356" width="250" height="70" rx="13"/><text x="1283" y="385" text-anchor="middle" class="sm"><tspan>Daytona</tspan><tspan x="1283" dy="26">HackSprint SG</tspan></text>
+<text x="1128" y="451" class="code tiny">TAGGED</text>
+<rect class="node" x="1158" y="459" width="250" height="51" rx="25"/><text x="1283" y="492" text-anchor="middle" class="code">#graph-rag</text>
+<path class="line" d="M1424 552H1433V224H1409" marker-end="url(#arrow5)"/>
+<rect class="node" x="1090" y="528" width="334" height="55" rx="13"/><text x="1257" y="562" text-anchor="middle" class="sm strong">Coffee with Wei Ling</text>
+<text x="1090" y="613" class="sm green">Her backlinks show both notes.</text>
+</svg>
+<p class="caption">You write a note. Synapse builds the web of who, where and what.</p>
+</section>
+<section class="slide diagram-slide" aria-label="6. The end-to-end journey" tabindex="-1">
+<h2>Tonight’s note. Next week’s answer.</h2>
+<svg class="diagram" viewBox="0 0 1440 650" role="img" aria-labelledby="journey-title journey-desc">
+<title id="journey-title">The end-to-end journey through a Daytona sandbox</title>
+<desc id="journey-desc">Four swimlanes: You, any AI, Synapse in a Daytona sandbox, and Neo4j AuraDB. Tonight you ask an AI to remember Wei Ling. The AI calls create_note; Synapse parses links and tags and saves the graph. A week later you ask who you met; the AI calls get_context or search_notes. A Neo4j graph query returns the note plus everything two hops away, back through Synapse and the AI to you.</desc>
+<defs><marker id="arrow6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M1 1L9 5L1 9" fill="none" stroke="#256348" stroke-width="1.5"/></marker></defs>
+<rect x="250" y="48" width="490" height="455" rx="18" fill="#edf2e8"/>
+<text x="275" y="30" class="heading green">Tonight</text><text x="795" y="30" class="heading green">A week later</text>
+<path class="lane" d="M250 85H1430M250 220H1430M250 360H1430M250 495H1430"/>
+<text x="0" y="91" class="heading">You</text>
+<text x="0" y="205" class="heading">Any AI</text><text x="0" y="237" class="sm">Claude, ChatGPT, Cursor</text>
+<text x="0" y="323" class="strong">Synapse in a</text><text x="0" y="353" class="strong green">Daytona sandbox</text><text x="0" y="384" class="tiny">Web app + API + MCP server</text><text x="0" y="409" class="tiny">Public preview URL</text>
+<text x="0" y="488" class="strong">Neo4j AuraDB</text><text x="0" y="520" class="sm">The note graph</text>
+<!-- First capture, left to right in time. -->
+<path class="line" d="M280 85V220" marker-end="url(#arrow6)"/><circle class="number" cx="280" cy="85" r="16"/><text class="numtext" x="280" y="85">1</text>
+<text x="304" y="125"><tspan>“Remember I met</tspan><tspan x="304" dy="30">Wei Ling from Neo4j...”</tspan></text>
+<path class="line" d="M440 220V360" marker-end="url(#arrow6)"/><circle class="number" cx="440" cy="220" r="16"/><text class="numtext" x="440" y="220">2</text>
+<text x="463" y="270" class="label">MCP</text><text x="463" y="301" class="code">create_note</text>
+<path class="line" d="M595 360V495" marker-end="url(#arrow6)"/><circle class="number" cx="595" cy="360" r="16"/><text class="numtext" x="595" y="360">3</text>
+<text x="310" y="402" class="sm"><tspan>Parse links + tags</tspan><tspan x="310" dy="29">Save Note + edges</tspan><tspan x="310" dy="29" class="code tiny">LINKS_TO / TAGGED</tspan></text>
+<!-- Recall, followed by an explicit return path through every lane. -->
+<path class="line" d="M795 85V220" marker-end="url(#arrow6)"/><circle class="number" cx="795" cy="85" r="16"/><text class="numtext" x="795" y="85">4</text>
+<text x="821" y="120"><tspan>“Who did I meet at the Daytona</tspan><tspan x="821" dy="30">hackathon who works on graphs?”</tspan></text>
+<path class="line" d="M950 220V360" marker-end="url(#arrow6)"/><circle class="number" cx="950" cy="220" r="16"/><text class="numtext" x="950" y="220">5</text>
+<text x="974" y="261" class="label">MCP</text><text x="974" y="292" class="code">get_context /</text><text x="974" y="322" class="code">search_notes</text>
+<path class="line" d="M1125 360V495" marker-end="url(#arrow6)"/><circle class="number" cx="1125" cy="360" r="16"/><text class="numtext" x="1125" y="360">6</text>
+<text x="830" y="402" class="sm"><tspan>One graph query</tspan><tspan x="830" dy="29">The note + everything</tspan><tspan x="830" dy="29">2 hops away</tspan></text>
+<path class="line" d="M1375 495V368M1375 352V228M1375 212V85" marker-end="url(#arrow6)"/>
+<circle class="number" cx="1375" cy="495" r="16"/><text class="numtext" x="1375" y="495">7</text>
+<circle cx="1375" cy="360" r="5" fill="#256348"/><circle cx="1375" cy="220" r="5" fill="#256348"/>
+<text x="1430" y="299" class="sm green" text-anchor="middle" transform="rotate(-90 1430 299)">Context → answer</text>
+<path class="line" d="M1375 511V539"/>
+<rect class="node" x="250" y="539" width="1180" height="98" rx="17"/>
+<text x="278" y="578" class="strong"><tspan>“Wei Ling from Neo4j. She’s into graph RAG.</tspan><tspan x="278" dy="33">You promised to send her the demo.”</tspan></text>
+</svg>
+<p class="caption">Built and hosted in a Daytona sandbox. Retrieved by any AI over MCP.</p>
+</section>
+<section class="slide diagram-slide" aria-label="7. Plug and play across AIs" tabindex="-1">
+<h2>One memory. Any AI.</h2>
+<svg class="diagram" viewBox="0 0 1440 650" role="img" aria-labelledby="plug-title plug-desc">
+<title id="plug-title">Plug and play with the Synapse MCP server</title>
+<desc id="plug-desc">One URL and one token connect the Synapse MCP server with Claude Desktop, Claude Code, ChatGPT, Cursor or any MCP client. The connection command and seven available tools are shown below.</desc>
+<defs><marker id="arrow7" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M1 1L9 5L1 9" fill="none" stroke="#256348" stroke-width="1.5"/></marker></defs>
+<!-- Bidirectional, labelled connections to one memory hub. -->
+<path class="line" d="M381 117H445Q465 117 465 137V204Q465 224 485 224H519" marker-start="url(#arrow7)" marker-end="url(#arrow7)"/>
+<path class="line" d="M381 347H445Q465 347 465 327V284Q465 264 485 264H519" marker-start="url(#arrow7)" marker-end="url(#arrow7)"/>
+<path class="line" d="M921 214H965Q985 214 985 194V83Q985 63 1005 63H1059" marker-start="url(#arrow7)" marker-end="url(#arrow7)"/>
+<path class="line" d="M921 244H1059" marker-start="url(#arrow7)" marker-end="url(#arrow7)"/>
+<path class="line" d="M921 274H965Q985 274 985 294V405Q985 425 1005 425H1059" marker-start="url(#arrow7)" marker-end="url(#arrow7)"/>
+<text x="403" y="97" class="code tiny">MCP</text><text x="403" y="383" class="code tiny">MCP</text><text x="1005" y="44" class="code tiny">MCP</text><text x="993" y="225" class="code tiny">MCP</text><text x="1005" y="459" class="code tiny">MCP</text>
+<rect class="box" x="60" y="76" width="320" height="82" rx="17"/><text x="220" y="127" text-anchor="middle" class="heading">Claude Desktop</text>
+<rect class="box" x="60" y="306" width="320" height="82" rx="17"/><text x="220" y="357" text-anchor="middle" class="heading">Claude Code</text>
+<rect class="node" x="520" y="174" width="400" height="140" rx="24"/><text x="720" y="230" text-anchor="middle" class="heading">Synapse MCP server</text><text x="720" y="273" text-anchor="middle" class="green">one URL + one token</text>
+<rect class="box" x="1060" y="22" width="320" height="82" rx="17"/><text x="1220" y="73" text-anchor="middle" class="heading">ChatGPT</text>
+<rect class="box" x="1060" y="203" width="320" height="82" rx="17"/><text x="1220" y="254" text-anchor="middle" class="heading">Cursor</text>
+<rect class="box" x="1060" y="384" width="320" height="82" rx="17"/><text x="1220" y="435" text-anchor="middle" class="heading">Any MCP client</text>
+<!-- Connection command is real SVG text, not an image. -->
+<rect class="node" x="0" y="499" width="1440" height="70" rx="14"/>
+<text x="25" y="541" class="code" style="font-size:18px">claude mcp add --transport http synapse https://&lt;your-sandbox-url&gt;/mcp --header "Authorization: Bearer &lt;token&gt;"</text>
+<!-- Each exposed tool is a node attached to the common tool rail. -->
+<path class="line" d="M720 569V589M100 589H1340M100 589V603M307 589V603M514 589V603M721 589V603M928 589V603M1135 589V603M1340 589V603"/>
+<g class="tools">
+<rect class="box" x="0" y="603" width="200" height="44" rx="10"/><text x="100" y="631" text-anchor="middle" class="code tiny">search_notes</text>
+<rect class="box" x="207" y="603" width="200" height="44" rx="10"/><text x="307" y="631" text-anchor="middle" class="code tiny">read_note</text>
+<rect class="box" x="414" y="603" width="200" height="44" rx="10"/><text x="514" y="631" text-anchor="middle" class="code tiny">get_context</text>
+<rect class="box" x="621" y="603" width="200" height="44" rx="10"/><text x="721" y="631" text-anchor="middle" class="code tiny">create_note</text>
+<rect class="box" x="828" y="603" width="200" height="44" rx="10"/><text x="928" y="631" text-anchor="middle" class="code tiny">update_note</text>
+<rect class="box" x="1035" y="603" width="200" height="44" rx="10"/><text x="1135" y="631" text-anchor="middle" class="code tiny">link_notes</text>
+<rect class="box" x="1242" y="603" width="198" height="44" rx="10"/><text x="1341" y="631" text-anchor="middle" class="code tiny">list_recent</text>
+</g>
+</svg>
+<p class="caption">Switch AIs any time. Your memory comes with you.</p>
+</section>
+<section class="slide" aria-label="8. Live demo" tabindex="-1">
+<h2>Live demo</h2>
+<div class="demo-steps">
+<div class="demo-step"><div class="num">01</div><p>The graph of my notes,<br>then open one and see its <span class="accent">backlinks.</span></p></div>
+<div class="demo-step"><div class="num">02</div><p>Ask Claude: <span class="accent">“What did we decide about pricing and why?”</span><br>It answers from linked notes it was never shown.</p></div>
+<div class="demo-step"><div class="num">03</div><p><span class="accent">“Write up the people I met tonight as notes.”</span><br>The new nodes appear in the graph, already linked.</p></div>
+</div>
+</section>
+<section class="slide" aria-label="9. Built on the sponsors" tabindex="-1">
+<h2>Built on the sponsors</h2>
+<div class="sponsors">
+<div class="sponsor"><h3>Daytona</h3><p>The whole app and MCP server run in a Daytona sandbox with a public preview URL.</p><div class="roadmap"><span class="badge">Next · roadmap</span><p>Run code blocks from a note in a fresh sandbox.</p></div></div>
+<div class="sponsor"><h3>Neo4j AuraDB</h3><p>Notes are a real graph, so “give me everything connected to this” is <span class="accent">one query.</span></p></div>
+<div class="sponsor"><h3>Nosana</h3><span class="badge">Next · roadmap</span><p>GPU-hosted embeddings that suggest links you didn’t make yourself.</p></div>
+</div>
+</section>
+<section class="slide" aria-label="10. What’s next and close" tabindex="-1">
+<p class="eyebrow">What’s next</p>
+<div class="next-list"><span>Quick capture on your phone</span><span>Voice memo to meeting minutes</span><span>Auto-suggested links (Nosana)</span><span>Contact cards for people you meet</span><span>Shared team graphs</span></div>
+<h2 class="closing">Your notes, remembered<br>by <span class="accent">every AI</span> you use.</h2>
+<p class="close-meta">Synapse · built at Daytona HackSprint SG</p>
+</section>
+<nav id="controls" aria-label="Presentation controls"><button id="prev" aria-label="Previous slide">←</button><button id="next" aria-label="Next slide">→</button><span>Space to advance</span><button id="fullscreen" aria-label="Toggle fullscreen">F · fullscreen</button></nav>
+<div id="counter" role="status" aria-live="polite">01 / 10</div><div id="progress" aria-hidden="true"></div>
+</main>
+<script>
+(() => {
+  const deck = document.getElementById('deck');
+  const slides = [...document.querySelectorAll('.slide')];
+  const prev = document.getElementById('prev');
+  const next = document.getElementById('next');
+  let current = 0;
+  function fit() { deck.style.setProperty('--scale', Math.min(innerWidth / 1600, innerHeight / 900)); }
+  function show(index) {
+    current = Math.max(0, Math.min(slides.length - 1, index));
+    slides.forEach((slide, i) => { slide.classList.toggle('active', i === current); slide.setAttribute('aria-hidden', String(i !== current)); slide.inert = i !== current; });
+    document.getElementById('counter').textContent = `${String(current + 1).padStart(2, '0')} / ${slides.length}`;
+    document.getElementById('progress').style.width = `${(current + 1) / slides.length * 100}%`;
+    prev.disabled = current === 0; next.disabled = current === slides.length - 1;
+    history.replaceState(null, '', `#${current + 1}`);
+    document.title = `Synapse · ${current + 1} / ${slides.length}`;
+  }
+  async function fullscreen() {
+    try { if (document.fullscreenElement) await document.exitFullscreen(); else await document.documentElement.requestFullscreen(); }
+    catch { document.getElementById('fullscreen').textContent = 'Use Chrome View → Enter Full Screen'; }
+  }
+  prev.addEventListener('click', () => show(current - 1));
+  next.addEventListener('click', () => show(current + 1));
+  document.getElementById('fullscreen').addEventListener('click', fullscreen);
+  document.addEventListener('keydown', e => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.code === 'Space' && e.target instanceof HTMLButtonElement) return;
+    if (['ArrowRight', 'PageDown', 'Space'].includes(e.code)) { e.preventDefault(); show(current + 1); }
+    else if (['ArrowLeft', 'PageUp'].includes(e.code)) { e.preventDefault(); show(current - 1); }
+    else if (e.code === 'Home') { e.preventDefault(); show(0); }
+    else if (e.code === 'End') { e.preventDefault(); show(slides.length - 1); }
+    else if (e.code === 'KeyF') { e.preventDefault(); fullscreen(); }
+  });
+  addEventListener('resize', fit);
+  addEventListener('hashchange', () => show((parseInt(location.hash.slice(1), 10) || 1) - 1));
+  fit(); show((parseInt(location.hash.slice(1), 10) || 1) - 1);
+})();
+</script>
+</body>
+</html>

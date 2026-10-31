@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Synapse — linked notes</title>
+<script src="https://cdn.jsdelivr.net/npm/marked@12/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/force-graph@1/dist/force-graph.min.js"></script>
+<style>
+  :root { --bg:#0f1115; --panel:#161a22; --line:#252b36; --text:#e6e9ef; --dim:#98a2b3; --accent:#5b9dff; --tag:#7ee2a8; }
+  * { box-sizing: border-box; }
+  body { margin:0; font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; background:var(--bg); color:var(--text); height:100vh; display:flex; flex-direction:column; }
+  header { display:flex; gap:12px; align-items:center; padding:10px 16px; border-bottom:1px solid var(--line); background:var(--panel); }
+  header h1 { font-size:18px; margin:0; letter-spacing:.4px; }
+  header h1 span { color:var(--accent); }
+  input, textarea, button { font:inherit; color:var(--text); background:#121620; border:1px solid var(--line); border-radius:8px; padding:7px 10px; }
+  input:focus, textarea:focus { outline:1px solid var(--accent); }
+  button { cursor:pointer; background:#1b2230; }
+  button:hover { border-color:var(--accent); }
+  button.primary { background:var(--accent); border-color:var(--accent); color:#0b1220; font-weight:600; }
+  button.danger { color:#ff8080; }
+  #search { width:230px; }
+  main { flex:1; display:flex; min-height:0; }
+  aside { width:250px; border-right:1px solid var(--line); overflow:auto; background:var(--panel); padding:10px; }
+  .note-item { padding:8px 10px; border-radius:8px; cursor:pointer; margin-bottom:4px; }
+  .note-item:hover { background:#1c2230; }
+  .note-item.active { background:#22304a; }
+  .note-item .meta { font-size:12px; color:var(--dim); }
+  section { flex:1; display:flex; flex-direction:column; min-width:0; }
+  .toolbar { display:flex; gap:8px; padding:12px 16px 0; }
+  #title { flex:1; font-size:17px; font-weight:600; }
+  .panes { flex:1; display:flex; min-height:0; }
+  .pane { flex:1; min-width:0; overflow:auto; padding:14px 16px 30px; }
+  #editor { width:100%; height:100%; resize:none; border-radius:10px; font:14px/1.6 ui-monospace,SFMono-Regular,Menlo,monospace; }
+  .pane.preview { border-left:1px solid var(--line); }
+  #preview h1, #preview h2, #preview h3 { line-height:1.25; }
+  #preview code { background:#1b2230; padding:1px 5px; border-radius:5px; font-size:13px; }
+  #preview pre { background:#121620; padding:12px; border-radius:10px; overflow:auto; }
+  #preview blockquote { border-left:3px solid var(--accent); margin-left:0; padding-left:12px; color:var(--dim); }
+  a.wikilink { color:var(--accent); text-decoration:none; cursor:pointer; }
+  a.wikilink:hover { text-decoration:underline; }
+  a.wikilink.missing { color:#ffb86b; }
+  .tag { color:var(--tag); background:#14301f; padding:1px 7px; border-radius:20px; font-size:12.5px; }
+  .linksbar { border-top:1px solid var(--line); padding:9px 16px; font-size:13px; color:var(--dim); background:var(--panel); }
+  .linksbar a { margin-right:10px; color:var(--accent); cursor:pointer; text-decoration:none; }
+  #graphwrap { position:fixed; inset:0; background:#0b0d12; display:none; z-index:20; }
+  #graphwrap.on { display:block; }
+  #graphbar { position:absolute; z-index:2; top:12px; left:12px; right:12px; display:flex; gap:10px; align-items:center; }
+  #status { color:var(--dim); font-size:13px; margin-left:auto; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Syn<span>apse</span></h1>
+  <input id="search" placeholder="search notes…" autocomplete="off">
+  <button id="newBtn">+ New note</button>
+  <button id="graphBtn">Graph</button>
+  <button id="tokenBtn" title="Bearer token for writes and /mcp">Token</button>
+</header>
+<main>
+  <aside id="notelist"></aside>
+  <section>
+    <div class="toolbar">
+      <input id="title" placeholder="Note title">
+      <button class="primary" id="saveBtn">Save</button>
+      <button class="danger" id="delBtn">Delete</button>
+    </div>
+    <div class="panes">
+      <div class="pane"><textarea id="editor" placeholder="Write markdown. Type [[Note Title]] to link. #tags work too."></textarea></div>
+      <div class="pane preview"><div id="preview"></div></div>
+    </div>
+    <div class="linksbar" id="linksbar">Links and backlinks appear here.</div>
+  </section>
+</main>
+<div id="graphwrap">
+  <div id="graphbar">
+    <button id="closeGraph">Close</button>
+    <span style="color:var(--dim)">Click a node to open the note. Drag to rearrange.</span>
+    <span id="status"></span>
+  </div>
+  <div id="graph" style="width:100%;height:100%"></div>
+</div>
+<script>
+const $ = (id) => document.getElementById(id);
+const state = { title: null, graph: null };
+
+// ---- auth ------------------------------------------------------------------
+if (new URLSearchParams(location.search).get('token')) {
+  localStorage.setItem('synapse_token', new URLSearchParams(location.search).get('token'));
+  history.replaceState(null, '', location.pathname);
+}
+const token = () => localStorage.getItem('synapse_token') || '';
+function authHeaders(json = true) {
+  const h = {};
+  if (json) h['Content-Type'] = 'application/json';
+  if (token()) h['Authorization'] = 'Bearer ' + token();
+  return h;
+}
+$('tokenBtn').onclick = () => {
+  const t = prompt('SYNAPSE_TOKEN (kept in localStorage; writes and /mcp need it):', token());
+  if (t !== null) localStorage.setItem('synapse_token', t.trim());
+};
+async function api(path, opts = {}) {
+  const res = await fetch(path, opts);
+  if (!res.ok) {
+    let detail = res.status + ' ' + res.statusText;
+    try { detail = (await res.json()).detail || detail; } catch (e) {}
+    throw new Error(detail);
+  }
+  return res.status === 204 ? null : res.json();
+}
+
+// ---- markdown --------------------------------------------------------------
+function esc(s) { return (s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+function render(body) {
+  let src = esc(body);
+  src = src.replace(/\[\[([^\[\]\|#]+?)\]\]/g,
+    (m, t) => `<a class="wikilink" data-title="${t.trim()}">${t.trim()}</a>`);
+  src = src.replace(/(^|\s)#([A-Za-z][\w/-]*)/g, '$1<span class="tag">#$2</span>');
+  const html = window.marked ? marked.parse(src) : src.replace(/\n/g, '<br>');
+  $('preview').innerHTML = html;
+  $('preview').querySelectorAll('a.wikilink').forEach((a) => {
+    a.onclick = (ev) => { ev.preventDefault(); openNote(a.dataset.title, true); };
+  });
+}
+
+// ---- notes -----------------------------------------------------------------
+async function refreshList() {
+  const notes = await api('/api/notes');
+  $('notelist').innerHTML = notes.map((n) => `
+    <div class="note-item${n.title === state.title ? ' active' : ''}" data-title="${esc(n.title)}">
+      <div>${esc(n.title)}</div>
+      <div class="meta">${n.link_count} link${n.link_count === 1 ? '' : 's'}</div>
+    </div>`).join('') || '<div class="meta">No notes yet.</div>';
+  $('notelist').querySelectorAll('.note-item').forEach((el) => {
+    el.onclick = () => openNote(el.dataset.title);
+  });
+}
+
+async function openNote(title, createStub = false) {
+  try {
+    const n = await api('/api/notes/' + encodeURIComponent(title));
+    showNote(n);
+  } catch (e) {
+    if (createStub) {
+      await api('/api/notes', { method: 'POST', headers: authHeaders(), body: JSON.stringify({ title, body: '' }) });
+      showNote(await api('/api/notes/' + encodeURIComponent(title)));
+    } else {
+      alert(e.message);
+    }
+    await refreshList();
+  }
+}
+
+function showNote(n) {
+  state.title = n.title;
+  $('title').value = n.title;
+  $('editor').value = n.body;
+  render(n.body);
+  const links = (n.links || []).map((t) => `<a data-title="${esc(t)}">[[${esc(t)}]]</a>`).join('');
+  const backs = (n.backlinks || []).map((t) => `<a data-title="${esc(t)}">[[${esc(t)}]]</a>`).join('');
+  $('linksbar').innerHTML = `<b>Links:</b> ${links || '—'} &nbsp;·&nbsp; <b>Backlinks:</b> ${backs || '—'}`;
+  $('linksbar').querySelectorAll('a').forEach((a) => { a.onclick = () => openNote(a.dataset.title, true); });
+  refreshList();
+}
+
+$('editor').oninput = () => render($('editor').value);
+
+$('saveBtn').onclick = async () => {
+  const title = $('title').value.trim();
+  const body = $('editor').value;
+  if (!title) return alert('Title is required.');
+  try {
+    await api('/api/notes', { method: 'POST', headers: authHeaders(), body: JSON.stringify({ title, body }) });
+    showNote(await api('/api/notes/' + encodeURIComponent(title)));
+  } catch (e) { alert('Save failed: ' + e.message); }
+};
+
+$('delBtn').onclick = async () => {
+  if (!state.title || !confirm('Delete "' + state.title + '"?')) return;
+  try {
+    await api('/api/notes/' + encodeURIComponent(state.title), { method: 'DELETE', headers: authHeaders() });
+    state.title = null; $('title').value = ''; $('editor').value = ''; $('preview').innerHTML = '';
+    $('linksbar').textContent = 'Deleted.';
+    refreshList();
+  } catch (e) { alert('Delete failed: ' + e.message); }
+};
+
+$('newBtn').onclick = () => {
+  state.title = null; $('title').value = ''; $('editor').value = '';
+  render(''); $('title').focus(); refreshList();
+};
+
+$('search').oninput = async (e) => {
+  const q = e.target.value.trim();
+  if (!q) return refreshList();
+  const hits = await api('/api/search?q=' + encodeURIComponent(q));
+  $('notelist').innerHTML = hits.map((n) => `
+    <div class="note-item" data-title="${esc(n.title)}">
+      <div>${esc(n.title)}</div>
+      <div class="meta">${esc(n.snippet)}</div>
+    </div>`).join('') || '<div class="meta">No matches.</div>';
+  $('notelist').querySelectorAll('.note-item').forEach((el) => { el.onclick = () => openNote(el.dataset.title, true); });
+};
+
+// ---- graph view ------------------------------------------------------------
+$('graphBtn').onclick = async () => {
+  $('graphwrap').classList.add('on');
+  const data = await api('/api/graph');
+  $('status').textContent = data.nodes.length + ' notes · ' + data.links.length + ' links';
+  if (!state.graph) {
+    state.graph = ForceGraph()($('graph'))
+      .backgroundColor('#0b0d12')
+      .nodeId('id')
+      .nodeLabel('title')
+      .nodeColor((n) => (n.stub ? '#ffb86b' : '#5b9dff'))
+      .linkColor(() => '#2e3a52')
+      .nodeVal(3)
+      .onNodeClick((n) => { $('graphwrap').classList.remove('on'); openNote(n.id, true); });
+  }
+  state.graph.graphData(data).width($('graphwrap').clientWidth).height($('graphwrap').clientHeight);
+};
+$('closeGraph').onclick = () => $('graphwrap').classList.remove('on');
+
+// ---- boot ------------------------------------------------------------------
+(async () => {
+  await refreshList();
+  const notes = await api('/api/notes');
+  if (notes.length) openNote(notes[0].title);
+})();
+</script>
+</body>
+</html>
