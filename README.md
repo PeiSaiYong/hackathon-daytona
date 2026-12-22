@@ -131,7 +131,6 @@ python deploy.py   # creates a sandbox, uploads the app, starts it, prints the p
 
 - `synapse/`: app code (FastAPI, MCP tools, Neo4j graph layer, static frontend, `deploy.py`)
 - `Hackathon Build Prompt.md`: full product spec
-- `CLAUDE.md`: notes for coding agents working in this repo
 - `logs/`: build logs
 
 ---
